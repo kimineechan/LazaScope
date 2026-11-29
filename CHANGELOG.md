@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+A German window, off unless it is asked for.
+
+- The window can be shown in German, with `--lang de` or `LAZASCOPE_LANG=de`. Nothing is taken from the language of Windows, so a copy that was not told stays English, and the reports, the lists and the command line stay English in either case.
+- The English text is the key of the translation table, in `internal/i18n`, and is written in plain Go, so it builds and is tested on every platform. A text without a German entry is shown in English. A test fails if a text the window asks for has no entry, or if the placeholders of an entry do not match the English text.
+- Every message is translated as a whole sentence, with placeholders where a name or a number goes in, so no message is left half German and half English. A part that is only shown when there is something to report, such as the number of answers from the last week, is an entry of its own. A message that becomes part of a saved report, such as the phrase a comparison is marked with, stays English.
+- The names of the list views stay English inside the program and are translated only where the choice is shown, so the comparison of a view with its English name is unchanged. `internal/winui` stays free of the translation.
+
 ## 1.0.2 - 2026-11-28
 
 Antivirus programs took LazaScope for the things it looks for.

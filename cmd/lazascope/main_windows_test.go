@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"lazascope/internal/i18n"
 	"lazascope/internal/view"
 )
 
@@ -63,6 +64,48 @@ func TestViewsOfAList(t *testing.T) {
 	} {
 		if got := kept(test.shown, len(rows), test.name); got != test.want {
 			t.Errorf("%s with %d rows: got %q, want %q", test.name, len(test.shown), got, test.want)
+		}
+	}
+}
+
+// With German on, the count and the names a person sees are German, while
+// the names the code compares stay English. The two views that are compared
+// with their English names are exactly the ones kept has to recognise.
+func TestViewsInGerman(t *testing.T) {
+	defer i18n.Set("en")
+	i18n.Set("de")
+	shown := []view.Row{{Windows: true}, {Cells: []string{"", "notes.exe"}}}
+	for _, test := range []struct {
+		name string
+		want string
+	}{
+		{notWindowsName, "2 von 3 angezeigt. 1 markierter Teil von Windows."},
+		{whatIsNew, "2 von 3 angezeigt."},
+	} {
+		if got := kept(shown, 3, test.name); got != test.want {
+			t.Errorf("%s in German: got %q, want %q", test.name, got, test.want)
+		}
+	}
+	// A view's name is still the English text, whatever the window shows.
+	if notWindowsName != "Not part of Windows" || whatIsNew != "What is new" {
+		t.Errorf("the names of the two compared views changed: %q, %q", notWindowsName, whatIsNew)
+	}
+}
+
+// Every view has a German label, and its English name is what the window
+// shows when German is off.
+func TestEveryViewHasAGermanLabel(t *testing.T) {
+	defer i18n.Set("en")
+	i18n.Set("de")
+	for _, name := range viewNames {
+		if got := i18n.T(name); got == name {
+			t.Errorf("the view %q has no German label", name)
+		}
+	}
+	i18n.Set("en")
+	for _, name := range viewNames {
+		if got := i18n.T(name); got != name {
+			t.Errorf("the view %q is not its own English label: %q", name, got)
 		}
 	}
 }
